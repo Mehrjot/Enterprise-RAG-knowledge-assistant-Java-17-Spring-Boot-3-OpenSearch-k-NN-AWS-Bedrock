@@ -1,0 +1,81 @@
+spring:
+  application:
+    name: enginedoc
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: 8080
+  error:
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+enginedoc:
+
+  storage:
+    mode: ${STORAGE_MODE:local}          # local | s3
+    bucket: ${S3_BUCKET:enginedoc-docs}
+    local-dir: ${LOCAL_DOCS_DIR:./sample-docs}
+    endpoint: ${S3_ENDPOINT:}            # set for LocalStack/MinIO
+    region: ${AWS_REGION:ap-south-1}
+
+  chunking:
+    # 512 tokens with 64 overlap (12.5%). Tune against the eval harness, not by feel.
+    target-tokens: 512
+    overlap-tokens: 64
+    min-tokens: 32
+
+  embedding:
+    mode: ${EMBEDDING_MODE:local}        # local | bedrock
+    model-id: amazon.titan-embed-text-v2:0
+    dimensions: ${EMBEDDING_DIMS:1536}
+    bedrock-endpoint: ${BEDROCK_ENDPOINT:}
+
+  llm:
+    mode: ${LLM_MODE:local}              # local | bedrock
+    model-id: anthropic.claude-3-5-sonnet-20240620-v1:0
+    endpoint: ${BEDROCK_ENDPOINT:}
+    temperature: 0.0                     # extraction task; variety is pure error
+    max-tokens: 1024
+    max-retries: 4
+    base-backoff-ms: 200
+
+  opensearch:
+    endpoint: ${OPENSEARCH_URL:http://localhost:9200}
+    index: enginedoc-chunks
+    hnsw:
+      m: 16                              # graph connectivity: recall vs memory
+      ef-construction: 128               # build thoroughness, paid once
+      ef-search: 64                      # live recall vs latency dial
+
+  retrieval:
+    hybrid: true                         # BM25 + vector, fused by RRF
+    rerank: true
+    rerank-candidates: 20                # cross-encoder runs on top 20, not top 200
+    rrf-k: 60
+
+  guardrail:
+    min-top-score: 0.015                 # TUNE THIS against the eval harness
+    min-chunks: 1
+
+  memory:
+    max-turns: 6
+
+  eval:
+    golden-set: golden-set.json
+
+logging:
+  level:
+    com.enginedoc: ${LOG_LEVEL:INFO}

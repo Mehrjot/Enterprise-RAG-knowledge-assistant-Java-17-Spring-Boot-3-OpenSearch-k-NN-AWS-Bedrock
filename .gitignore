@@ -1,0 +1,13 @@
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
+.env
+
+# Maven wrapper scripts are generated locally
+# (run: mvn -N wrapper:wrapper -Dmaven=3.9.6)
